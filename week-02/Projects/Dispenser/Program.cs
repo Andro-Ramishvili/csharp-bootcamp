@@ -12,7 +12,6 @@ For invalid amount → false,  counts gets empty (not null)
 
 */
 
-
 int[] denominations = [20, 10, 5, 1]; 
 if(TryDispense(87, denominations, out int[] counts))
 {
@@ -47,4 +46,3 @@ static bool TryDispense(int amount, int[] denominations, out int[] counts)
     return true;
 
 }
-
