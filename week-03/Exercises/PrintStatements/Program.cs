@@ -9,12 +9,11 @@ decimal[] amounts = [2500.00m, -84.35m, -27.99m, -300m, -500m, 0m, -1200m, -15m]
 /*
 Acceptance criteria:
 
-მეთოდი PrintStatement(dates, descr, amounts): სვეტები Date | Description | Amount, ერთმანეთის ქვეშ გასწორებული.
-თარიღის ფორმატი: 01.12.2026. თანხა მარჯვნივაა გასწორებული, 2 ათწილადით და +/- ნიშნით.
-ბოლოს ხაზი: Income, Expenses, Net.
-თუ მასივები ცარიელია → No transactions (და არა ცარიელი ცხრილი).
-გამოთვლა გამოყოფილია ბეჭდვისგან (დღევანდელი გაკვეთილი!): ჯამებს ცალკე მეთოდი ითვლის.
-
+Method PrintStatement(dates, descr, amounts): columns Date | Description | Amount, data is under each other .
+Date format: 01.12.2026. amount is fixed right side, 2 decimals and +/- sign.
+Last line: Income, Expenses, Net.
+If arrays are empty → No transactions (NOT empty array!).
+Computation is separated from printing: methods for calculation is separated.
 */
 
 PrintStatement(dates, descr, amounts, today);
