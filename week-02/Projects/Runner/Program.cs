@@ -54,15 +54,10 @@ static bool Check(string name, int amount, int[] denominations, bool expectedOk,
 
 static bool CheckThrows(string name, int amount, int[] denominations, string expectedException)
 {
-    // try: TryDispense-ის გამოძახება
-    //      თუ აქამდე მოვიდა → exception არ ისროლა → FAIL, return false
-    // catch (Exception ex): ex.GetType().Name შეადარე expectedException-ს
-    //      ემთხვევა → PASS, true
-    //      არ ემთხვევა → FAIL (expected X, got Y), false
      
     try
     {
-        TryDispense(amount, denominations, out int[] counts);
+        TryDispense(amount, denominations, out _);
         Console.WriteLine($"{name}: FAIL. expected {expectedException}");
         return false;
     }
@@ -77,24 +72,6 @@ static bool CheckThrows(string name, int amount, int[] denominations, string exp
         return false;
     }
 }
-
-/*
-User story: როგორც ბანკომატის ოპერატორს, მინდა, რომ არასწორად დატვირთულმა კასეტამ ბანკომატი მაშინვე გააჩეროს და 
-ჩუმად არასწორი თანხა არ გასცეს.
-
-Acceptance criteria:
-
-TryDispense-ის თავში guard clause-ებია:
-denominations == null → ArgumentNullException
-ცარიელი მასივი → ArgumentException
-ნებისმიერი კუპიურა <= 0 → ArgumentOutOfRangeException
-მასივი მკაცრად კლებადი არ არის → ArgumentException
-amount < 1 ისევ return false-ს აბრუნებს (შენი პასუხი d).
-Runner-ში არის CheckThrows(name, amount, denominations, expectedExceptionType). ის PASS-ს მაშინ ბეჭდავს, 
-როცა სწორედ ამ ტიპის exception ისროლა, ხოლო FAIL-ს, როცა არაფერი ისროლა ან სხვა ტიპი ისროლა.
-ძველი ტესტები ისევ მწვანეა, Total passed ბოლოს იბეჭდება.
-
-*/
 
 
 static bool TryDispense(int amount, int[] denominations, out int[] counts)
