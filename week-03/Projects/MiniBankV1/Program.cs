@@ -66,7 +66,7 @@ static bool TryTransfer(string[] accounts, decimal[] balances, DateOnly[] operat
             decimal transferAmount = ReadAmount();
             if (transferAmount > balances[firstIndexInt])
             {
-                Console.WriteLine("Insufficient balance.")
+                Console.WriteLine("Insufficient balance.");
                 return false;
             }
             if (TwoDatesCanBeAdded(operationDates, out int emptyIndex, out int emptyIndexSecond))
@@ -146,7 +146,7 @@ static bool TryDeposit(string[] accounts, decimal[] balances, DateOnly[] operati
 
 
 
-// AddDate -- if arary is full return false -- if today < date return false --  if format is incorrect return false -- otherways true
+// Finds the first empty slot and saves the date. Returns false if the journal is full.
 static bool DateCanBeAdded(DateOnly[] operationDates, out int emptyIndex)
 {
     emptyIndex = Array.IndexOf(operationDates, DateOnly.MinValue);
@@ -157,34 +157,11 @@ static bool DateCanBeAdded(DateOnly[] operationDates, out int emptyIndex)
         return false;
     }
 
-    DateOnly today = DateOnly.FromDateTime(DateTime.Today);
-    while (true)
-    {
-        Console.Write("Enter the date: ");
-        string? operationDate = Console.ReadLine();
-
-        if (operationDate == "")
-        {
-            operationDates[emptyIndex] = today;
-            return true;
-        }
-        if (!DateOnly.TryParseExact(operationDate, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly newDate))
-        {
-            Console.WriteLine("Date format is incorrect. Please use this format: dd.MM.yyyy");
-            continue;
-        }
-
-        if (newDate > today || newDate < today.AddDays(-7)) // Assuming we don't allow future dates or dates older than 7 days
-        {
-            Console.WriteLine("Future dates are not allowed.");
-            continue;
-        }
-
-        operationDates[emptyIndex] = newDate;
-        return true;
-    }
-
+    operationDates[emptyIndex] = ReadDate();
+    return true;
 }
+
+
 
 // AddDate -- check for transfer operation -- check for 2 empty slots
 static bool TwoDatesCanBeAdded(DateOnly[] operationDates, out int emptyIndex, out int emptyIndexTwo)
@@ -197,22 +174,34 @@ static bool TwoDatesCanBeAdded(DateOnly[] operationDates, out int emptyIndex, ou
         return false;
     }
     emptyIndexTwo = Array.IndexOf(operationDates, DateOnly.MinValue, emptyIndex + 1);
-    DateOnly today = DateOnly.FromDateTime(DateTime.Today);
     if (emptyIndexTwo == -1)
     {
         Console.WriteLine("Journal is full");
         return false;
     }
+
+
+    DateOnly transferDate = ReadDate();
+    operationDates[emptyIndex] = transferDate;
+    operationDates[emptyIndexTwo] = transferDate;
+    return true;
+}
+
+
+
+// ReadDate -- check for correct format -- check for future date -- check for date older than 7 days
+static DateOnly ReadDate()
+{
     while (true)
     {
-        Console.Write("Enter the date: ");
-        string? operationDate = Console.ReadLine();
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+        Console.Write("Enter the date (empty = today): ");
+        string operationDate = (Console.ReadLine() ?? "").Trim();
 
         if (operationDate == "")
         {
-            operationDates[emptyIndex] = today;
-            operationDates[emptyIndexTwo] = today;
-            return true;
+
+            return today;
         }
         if (!DateOnly.TryParseExact(operationDate, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly newDate))
         {
@@ -220,25 +209,22 @@ static bool TwoDatesCanBeAdded(DateOnly[] operationDates, out int emptyIndex, ou
             continue;
         }
 
-        if (newDate > today) 
+        if (newDate > today) // Assuming we don't allow future dates or dates older than 7 days
         {
             Console.WriteLine("Future dates are not allowed.");
             continue;
         }
 
-        if(newDate < today.AddDays(-7))
+        if (newDate < today.AddDays(-7))
         {
             Console.WriteLine("Dates older than 7 days are not allowed.");
             continue;
         }
 
-        operationDates[emptyIndex] = newDate;
-        operationDates[emptyIndexTwo] = newDate;
-        return true;
+        return newDate;
+
     }
-
 }
-
 
 // decimal, 0.01 <= amount <= 10 000, 
 static decimal ReadAmount()
